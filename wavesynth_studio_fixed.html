@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WaveSynth Studio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07070f;--s1:#0e0e1c;--s2:#13131f;
+  --b:rgba(255,255,255,0.07);
+  --ac:#7050ff;--ac2:#36d9c8;--gn:#36f09a;--rd:#f05c7a;
+  --tx:#dde0f0;--td:#9090b8;
+}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 40% at 15% 10%,rgba(112,80,255,.08) 0,transparent 60%),radial-gradient(ellipse 45% 35% at 85% 85%,rgba(54,217,200,.06) 0,transparent 60%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;width:100%;max-width:980px}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.logo-ico{width:42px;height:42px;background:var(--ac);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;box-shadow:0 0 18px rgba(112,80,255,.4)}
+.logo-tx h1{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.logo-tx p{font-size:10px;color:var(--td);font-family:'Space Mono',monospace;letter-spacing:.5px;margin-top:1px}
+.hdr-r{display:flex;align-items:center;gap:9px}
+.bdg{padding:4px 9px;border-radius:6px;font-size:9px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.bdg-v{background:rgba(112,80,255,.12);color:var(--ac);border:1px solid rgba(112,80,255,.25)}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(54,240,154,.07);border:1px solid rgba(54,240,154,.15);padding:5px 11px;border-radius:20px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gn);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.pill span{font-size:9px;font-family:'Space Mono',monospace;color:var(--gn);letter-spacing:.5px}
+
+.card{background:var(--s1);border:1px solid var(--b);border-radius:18px;overflow:hidden;box-shadow:0 24px 72px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.025)}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 15px;border-bottom:1px solid var(--b);flex-wrap:wrap;gap:8px}
+.sec-ttl{display:flex;align-items:center;gap:7px}
+.sec-ttl-dot{width:6px;height:6px;border-radius:50%;background:var(--ac)}
+.sec-ttl h2{font-size:10px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--td)}
+.sec-meta{font-size:9px;font-family:'Space Mono',monospace;color:#606080;background:var(--s2);padding:3px 9px;border-radius:5px;border:1px solid var(--b)}
+
+.seq-grid{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--b)}
+@media(max-width:680px){.seq-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.seq-grid{grid-template-columns:1fr}}
+
+.step{padding:18px;border-right:1px solid var(--b);position:relative;overflow:hidden;transition:background .25s}
+.step:last-child{border-right:none}
+.step::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:0;transition:opacity .3s}
+@keyframes ap{0%{box-shadow:inset 0 0 0 1px rgba(112,80,255,.25)}100%{box-shadow:inset 0 0 0 1px rgba(112,80,255,.65),0 0 18px rgba(112,80,255,.08)}}
+.step.active-step{background:rgba(112,80,255,.055);animation:ap .5s ease-in-out infinite alternate}
+.step.active-step::before{opacity:1}
+.step-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.step-num{font-size:9px;font-family:'Space Mono',monospace;font-weight:700;color:#505068;letter-spacing:1px}
+.step-ind{width:8px;height:8px;border-radius:50%;background:var(--s2);border:1px solid rgba(255,255,255,.07);transition:all .2s}
+.step.active-step .step-ind{background:var(--ac);border-color:var(--ac);box-shadow:0 0 7px var(--ac)}
+.fl{font-size:9px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#505070;margin-bottom:5px;display:block}
+.fg{margin-bottom:10px}
+.fg:last-child{margin-bottom:0}
+.cs{position:relative}
+
+/* ── FIXED: all selects get bright text + light dropdown bg ── */
+.cs select{
+  width:100%;appearance:none;
+  background:#1e1e30;
+  border:1px solid var(--b);
+  border-radius:8px;
+  padding:8px 26px 8px 10px;
+  font-size:10px;font-family:'Space Mono',monospace;
+  color:#e8e8ff;   /* bright white-ish text — visible on dark bg */
+  cursor:pointer;transition:border-color .2s,background .2s;outline:none;
+}
+.cs select option{
+  background:#1e1e30;
+  color:#e8e8ff;   /* ensures options are readable in the dropdown list */
+}
+.cs select:focus,.cs select:hover{border-color:rgba(112,80,255,.5);background:#22223a}
+
+/* Wave geometry select gets teal accent */
+.wave-sel select{color:var(--ac2)}
+.wave-sel select option{color:#e8e8ff}
+
+/* Pitch select gets amber accent so it's instantly distinguishable */
+.pitch-sel select{color:#f0d070}
+.pitch-sel select option{color:#e8e8ff}
+
+.cs::after{content:'▾';position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:9px;color:#7070a0;pointer-events:none}
+
+.bot{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--b)}
+@media(max-width:620px){.bot{grid-template-columns:1fr}}
+.ps{padding:18px;border-right:1px solid var(--b)}
+.ps:last-child{border-right:none}
+.ps-ttl{font-size:9px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--td);margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.ps-ttl-dot{width:5px;height:5px;border-radius:50%}
+.ps-sub{font-size:9px;color:#505068;margin-bottom:12px;line-height:1.5}
+
+.fxt{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s2);border:1px solid var(--b);border-radius:9px;cursor:pointer;transition:all .2s;margin-bottom:7px}
+.fxt:last-child{margin-bottom:0}
+.fxt:hover{border-color:rgba(112,80,255,.3);background:rgba(112,80,255,.05)}
+.fxt input[type=checkbox]{display:none}
+.trk{width:30px;height:16px;background:var(--bg);border:1px solid rgba(255,255,255,.1);border-radius:20px;position:relative;flex-shrink:0;transition:background .2s,border-color .2s}
+.thm{position:absolute;top:2px;left:2px;width:10px;height:10px;background:#404060;border-radius:50%;transition:transform .2s,background .2s}
+.fxt input:checked~.trk{background:rgba(112,80,255,.28);border-color:rgba(112,80,255,.45)}
+.fxt input:checked~.trk .thm{transform:translateX(14px);background:var(--ac);box-shadow:0 0 5px var(--ac)}
+.fxi{flex:1}
+.fxn{font-size:10px;font-weight:700;color:var(--tx);display:block;margin-bottom:1px}
+.fxd{font-size:9px;color:#505068;font-family:'Space Mono',monospace;display:block}
+
+.vr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.vl{font-size:9px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;color:#505068;text-transform:uppercase}
+.vv{font-size:13px;font-family:'Space Mono',monospace;font-weight:700;color:var(--gn)}
+input[type=range]{width:100%;appearance:none;height:3px;border-radius:2px;background:linear-gradient(to right,var(--gn) var(--p,50%),rgba(255,255,255,.08) var(--p,50%));cursor:pointer;outline:none;margin-top:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--gn);box-shadow:0 0 7px rgba(54,240,154,.45);cursor:pointer;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+.wvz{height:36px;display:flex;align-items:center;gap:2px;margin-top:10px;overflow:hidden}
+.wvb{flex:1;background:rgba(112,80,255,.18);border-radius:1px;transition:height .12s ease}
+
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px;border-bottom:1px solid var(--b)}
+@media(max-width:440px){.ctrl{grid-template-columns:1fr}}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:11px;font-size:10px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--ac);color:#fff;box-shadow:0 4px 18px rgba(112,80,255,.35)}
+.btn-p:hover{box-shadow:0 6px 24px rgba(112,80,255,.5)}
+.btn-p.playing{background:var(--rd);box-shadow:0 4px 18px rgba(240,92,122,.35)}
+.btn-r{background:var(--s2);color:var(--tx);border:1px solid var(--b)}
+.btn-r:hover{border-color:rgba(255,255,255,.15)}
+.bico{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px}
+.btn-p .bico{background:rgba(255,255,255,.15)}
+.btn-r .bico{background:rgba(240,92,122,.15);color:var(--rd)}
+
+.con{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;gap:14px}
+.con-in{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.con-pr{font-size:10px;font-family:'Space Mono',monospace;color:var(--ac);flex-shrink:0}
+.con-tx{font-size:10px;font-family:'Space Mono',monospace;color:#505068;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.con-tm{font-size:10px;font-family:'Space Mono',monospace;color:#404058;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="logo-ico">🎛️</div>
+      <div class="logo-tx">
+        <h1>WaveSynth Studio</h1>
+        <p>DIGITAL SIGNAL SYNTHESIS LAB</p>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <span class="bdg bdg-v">v2.5 PRO</span>
+      <div class="pill"><div class="dot"></div><span>DSP ONLINE</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-hdr">
+      <div class="sec-ttl"><div class="sec-ttl-dot"></div><h2>Node Timeline</h2></div>
+      <span class="sec-meta">4 STEPS · 0.5s RATE</span>
+    </div>
+
+    <div class="seq-grid">
+      <!-- SLOT 01 -->
+      <div id="card-0" class="step">
+        <div class="step-hdr"><span class="step-num">SLOT 01</span><div class="step-ind"></div></div>
+        <div class="fg"><span class="fl">Wave Geometry</span><div class="cs wave-sel"><select id="s1-shape"><option value="sine" selected>Sine ∿</option><option value="square">Square ⊓</option><option value="triangle">Triangle ∧</option><option value="mute">Mute ∅</option></select></div></div>
+        <div class="fg"><span class="fl">Target Pitch</span><div class="cs pitch-sel"><select id="s1-freq"><option value="440" selected>440.0 Hz — Sa</option><option value="494">494.0 Hz — Ri</option><option value="554">554.0 Hz — Ga</option><option value="659">659.0 Hz — Pa</option></select></div></div>
+      </div>
+      <!-- SLOT 02 -->
+      <div id="card-1" class="step">
+        <div class="step-hdr"><span class="step-num">SLOT 02</span><div class="step-ind"></div></div>
+        <div class="fg"><span class="fl">Wave Geometry</span><div class="cs wave-sel"><select id="s2-shape"><option value="sine">Sine ∿</option><option value="square" selected>Square ⊓</option><option value="triangle">Triangle ∧</option><option value="mute">Mute ∅</option></select></div></div>
+        <div class="fg"><span class="fl">Target Pitch</span><div class="cs pitch-sel"><select id="s2-freq"><option value="220" selected>220.0 Hz — Low Sa</option><option value="247">247.0 Hz — Low Ri</option><option value="440">440.0 Hz — Sa</option><option value="494">494.0 Hz — Ri</option></select></div></div>
+      </div>
+      <!-- SLOT 03 -->
+      <div id="card-2" class="step">
+        <div class="step-hdr"><span class="step-num">SLOT 03</span><div class="step-ind"></div></div>
+        <div class="fg"><span class="fl">Wave Geometry</span><div class="cs wave-sel"><select id="s3-shape"><option value="sine">Sine ∿</option><option value="square">Square ⊓</option><option value="triangle" selected>Triangle ∧</option><option value="mute">Mute ∅</option></select></div></div>
+        <div class="fg"><span class="fl">Target Pitch</span><div class="cs pitch-sel"><select id="s3-freq"><option value="440">440.0 Hz — Sa</option><option value="554" selected>554.0 Hz — Ga</option><option value="587">587.0 Hz — Ma</option><option value="659">659.0 Hz — Pa</option></select></div></div>
+      </div>
+      <!-- SLOT 04 -->
+      <div id="card-3" class="step">
+        <div class="step-hdr"><span class="step-num">SLOT 04</span><div class="step-ind"></div></div>
+        <div class="fg"><span class="fl">Wave Geometry</span><div class="cs wave-sel"><select id="s4-shape"><option value="sine" selected>Sine ∿</option><option value="square">Square ⊓</option><option value="triangle">Triangle ∧</option><option value="mute">Mute ∅</option></select></div></div>
+        <div class="fg"><span class="fl">Target Pitch</span><div class="cs pitch-sel"><select id="s4-freq"><option value="440">440.0 Hz — Sa</option><option value="554">554.0 Hz — Ga</option><option value="659" selected>659.0 Hz — Pa</option></select></div></div>
+      </div>
+    </div>
+
+    <div class="bot">
+      <div class="ps" style="grid-column:span 2">
+        <div class="ps-ttl"><div class="ps-ttl-dot" style="background:var(--ac)"></div>FX Processing</div>
+        <p class="ps-sub">Hardware-emulated convolution filters</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <label class="fxt"><input type="checkbox" id="fx-reverb"><div class="trk"><div class="thm"></div></div><div class="fxi"><span class="fxn">Spatial Reverb</span><span class="fxd">Space-depth reflections</span></div></label>
+          <label class="fxt"><input type="checkbox" id="fx-lowpass"><div class="trk"><div class="thm"></div></div><div class="fxi"><span class="fxn">Lowpass Filter</span><span class="fxd">600 Hz cutoff</span></div></label>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="ps-ttl"><div class="ps-ttl-dot" style="background:var(--gn)"></div>Gain Attenuator</div>
+        <p class="ps-sub">Master amplitude threshold</p>
+        <div class="vr"><span class="vl">Output Level</span><span class="vv" id="vol-val">50%</span></div>
+        <input type="range" id="synth-volume" min="0" max="1" step="0.01" value="0.5">
+        <div class="wvz" id="wvz"></div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <button id="play-btn" class="btn btn-p"><div class="bico">▶</div><span id="play-text">Monitor Live Matrix</span></button>
+      <button id="record-btn" class="btn btn-r"><div class="bico">●</div><span>Export 10s Ringtone</span></button>
+    </div>
+
+    <div class="con">
+      <div class="con-in"><span class="con-pr">&gt;_</span><span class="con-tx" id="status-bar">Console initialized. Waiting for instruction sequence.</span></div>
+      <span class="con-tm" id="timer-display">00:00:00</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const wvz=document.getElementById('wvz');
+for(let i=0;i<20;i++){const b=document.createElement('div');b.className='wvb';b.style.height=(20+Math.random()*70)+'%';wvz.appendChild(b)}
+const bars=wvz.querySelectorAll('.wvb');
+let isPlaying=false;
+function animBars(){bars.forEach(b=>{const h=20+Math.random()*72;b.style.height=h+'%';b.style.background=isPlaying?`rgba(112,80,255,${.25+Math.random()*.55})`:'rgba(112,80,255,.18)'});setTimeout(animBars,120)}
+animBars();
+
+const vol=document.getElementById('synth-volume');
+function updVol(){const p=((vol.value-vol.min)/(vol.max-vol.min))*100;vol.style.setProperty('--p',p+'%')}
+updVol();
+vol.addEventListener('input',function(){document.getElementById('vol-val').innerText=Math.round(this.value*100)+'%';updVol();if(synthGainNode&&isPlaying){const sh=document.getElementById(`s${activeCardIdx+1}-shape`).value;const bv=parseFloat(this.value);synthGainNode.gain.setValueAtTime(sh==='square'?bv*.48:bv,audioCtx.currentTime)}});
+
+let audioCtx=null,masterMixerBus=null,reverbDelay,reverbGain,lowpassFilter;
+let sequenceInterval=null,dynamicOscillator=null,synthGainNode=null,activeCardIdx=-1;
+
+document.querySelectorAll('.fxt input[type=checkbox]').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    if(cb.id==='fx-reverb'&&reverbGain)reverbGain.gain.setValueAtTime(cb.checked?.4:0,audioCtx.currentTime);
+    if(cb.id==='fx-lowpass'&&lowpassFilter)lowpassFilter.frequency.setValueAtTime(cb.checked?600:20000,audioCtx.currentTime);
+  });
+});
+
+function startSeq(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  masterMixerBus=audioCtx.createGain();
+  dynamicOscillator=audioCtx.createOscillator();
+  synthGainNode=audioCtx.createGain();
+  synthGainNode.gain.value=parseFloat(vol.value)*.5;
+  dynamicOscillator.connect(synthGainNode);synthGainNode.connect(masterMixerBus);dynamicOscillator.start();
+  reverbDelay=audioCtx.createDelay();reverbDelay.delayTime.value=.20;
+  reverbGain=audioCtx.createGain();reverbGain.gain.value=document.getElementById('fx-reverb').checked?.4:0;
+  masterMixerBus.connect(reverbDelay);reverbDelay.connect(reverbGain);reverbGain.connect(masterMixerBus);
+  lowpassFilter=audioCtx.createBiquadFilter();lowpassFilter.type='lowpass';
+  lowpassFilter.frequency.value=document.getElementById('fx-lowpass').checked?600:20000;
+  masterMixerBus.connect(lowpassFilter);lowpassFilter.connect(audioCtx.destination);
+  const steps=[{s:'s1-shape',f:'s1-freq',id:0},{s:'s2-shape',f:'s2-freq',id:1},{s:'s3-shape',f:'s3-freq',id:2},{s:'s4-shape',f:'s4-freq',id:3}];
+  let ci=0;
+  sequenceInterval=setInterval(()=>{
+    if(activeCardIdx!==-1)document.getElementById(`card-${activeCardIdx}`).classList.remove('active-step');
+    activeCardIdx=steps[ci].id;
+    const step=steps[ci];const shape=document.getElementById(step.s).value;const freq=parseFloat(document.getElementById(step.f).value);
+    document.getElementById(`card-${activeCardIdx}`).classList.add('active-step');
+    const bv=parseFloat(vol.value);
+    if(shape==='mute'){synthGainNode.gain.setValueAtTime(0,audioCtx.currentTime);document.getElementById('status-bar').innerText=`Step ${String(activeCardIdx+1).padStart(2,'0')} → Channel bypassed (MUTE)`}
+    else{synthGainNode.gain.setValueAtTime(0,audioCtx.currentTime);dynamicOscillator.type=shape;dynamicOscillator.frequency.setValueAtTime(freq,audioCtx.currentTime);synthGainNode.gain.setValueAtTime(shape==='square'?bv*.48:bv,audioCtx.currentTime);document.getElementById('status-bar').innerText=`Step ${String(activeCardIdx+1).padStart(2,'0')} → Transmitting [${shape.toUpperCase()}] @ ${freq.toFixed(1)} Hz`}
+    ci=(ci+1)%steps.length;
+  },500);
+}
+
+document.getElementById('play-btn').addEventListener('click',()=>{
+  if(!isPlaying){startSeq();isPlaying=true;document.getElementById('play-text').innerText='Halt Sequencer';document.getElementById('play-btn').classList.add('playing')}
+  else{clearInterval(sequenceInterval);if(dynamicOscillator)dynamicOscillator.stop();if(activeCardIdx!==-1)document.getElementById(`card-${activeCardIdx}`).classList.remove('active-step');activeCardIdx=-1;isPlaying=false;audioCtx=null;document.getElementById('play-text').innerText='Monitor Live Matrix';document.getElementById('play-btn').classList.remove('playing');document.getElementById('status-bar').innerText='Signal lines offline. Sequencer halted.'}
+});
+
+document.getElementById('record-btn').addEventListener('click',()=>{
+  document.getElementById('status-bar').innerText='Compiling matrices. Encoding 10-second loop…';
+  const sr=44100,sd=.5,ld=sd*4,td=ld*5,ns=Math.floor(sr*td);
+  let buf=new Float32Array(ns);
+  const se=[{s:'s1-shape',f:'s1-freq'},{s:'s2-shape',f:'s2-freq'},{s:'s3-shape',f:'s3-freq'},{s:'s4-shape',f:'s4-freq'}];
+  const bv=parseFloat(vol.value);
+  for(let i=0;i<ns;i++){const t=i/sr,lt=t%ld;const s=se[Math.floor(lt/sd)];const sh=document.getElementById(s.s).value;const fr=parseFloat(document.getElementById(s.f).value);if(sh==='mute')continue;const v=sh==='square'?bv*.48:bv;if(sh==='sine')buf[i]=Math.sin(2*Math.PI*fr*lt)*v;else if(sh==='square')buf[i]=Math.sign(Math.sin(2*Math.PI*fr*lt))*v;else if(sh==='triangle')buf[i]=(2/Math.PI)*Math.asin(Math.sin(2*Math.PI*fr*lt))*v}
+  if(document.getElementById('fx-reverb').checked){const d=Math.floor(sr*.2);for(let i=d;i<ns;i++)buf[i]+=buf[i-d]*.4}
+  if(document.getElementById('fx-lowpass').checked){for(let i=1;i<ns;i++)buf[i]=buf[i]*.2+buf[i-1]*.8}
+  const out=new Uint8Array(44+ns*2);const dv=new DataView(out.buffer);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');dv.setUint32(4,36+ns*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,ns*2,true);
+  let off=44;for(let i=0;i<ns;i++){dv.setInt16(off,Math.max(-1,Math.min(1,buf[i]))*0x7FFF,true);off+=2}
+  const blob=new Blob([out],{type:'audio/wav'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wavesynth_pro_10s.wav';a.click();
+  document.getElementById('status-bar').innerText='✓ 10s ringtone exported successfully.';
+});
+</script>
+</body>
+</html>
